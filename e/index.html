@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Sayfa</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="İngilizce"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{font:18px/1.5 system-ui,sans-serif;margin:20vh auto;max-width:22em;padding:0 20px;text-align:center}</style></head><body><p id="w">Yükleniyor…</p><script>
+(()=>{const L="k1",say=t=>{const w=document.getElementById("w");if(w)w.textContent=t};let kept=null,saved=false;
+const strip=()=>{const m=/^#([^.]*)[.]([A-Za-z0-9_-]{22})$/.exec(location.hash);if(!m)return;kept=m[2];try{localStorage.setItem(L,kept);saved=localStorage.getItem(L)===kept}catch{}};
+strip();if(!kept)try{kept=localStorage.getItem(L)}catch{}
+addEventListener("hashchange",strip);window.KEEP=()=>kept?"."+kept:"";window.HASH=()=>location.hash.replace(/[.][A-Za-z0-9_-]{22}$/,"");
+if(!kept)return say("Bu sayfa özeldir. Açmak için kitaptaki QR kodunu okut.");
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=="),c=>c.charCodeAt(0));
+let key;const get=async f=>{const r=await fetch(f+"?17c28fcb2e");if(!r.ok)throw Error("net");const b=new Uint8Array(await r.arrayBuffer());key??=await crypto.subtle.importKey("raw",b64(kept),"AES-GCM",false,["decrypt"]);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},key,b.subarray(12)))};
+window.LOADJ=async f=>JSON.parse(new TextDecoder().decode(await get(f)));
+window.LOADA=async f=>{const b=await get(f),n=new DataView(b.buffer,b.byteOffset).getUint32(0),ix=JSON.parse(new TextDecoder().decode(b.subarray(4,4+n)));let p=4+n;const o={};for(const k in ix)o[k]=ix[k].map(z=>b.slice(p,p+=z));return o};
+LOADJ("app.bin").then(a=>{document.documentElement.lang="tr";document.title=a.title;document.head.insertAdjacentHTML("beforeend",a.css);document.body.removeAttribute("style");document.head.querySelector("style").remove();document.body.innerHTML=a.body;const s=document.createElement("script");s.textContent=a.js;document.body.append(s)}).catch(e=>say(e.message==="net"?"Sayfa yüklenemedi. İnternetini kontrol edip yenile.":"Bu QR bu sayfayı açamadı. Kitaptaki QR kodunu yeniden okut."))})();
+</script></body></html>
